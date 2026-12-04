@@ -17,23 +17,40 @@ import{r as f,j as e,R as Ze,c as Vs}from"./react-DSKFEfEy.js";import{B as qs}fr
       groups.push(g);
     }
     const isCount = !!(b.count && !b.patient);
-    const sub = isCount
-      ? b.parts && b.parts.length
-        ? b.parts.map((p) => ge(`${p.count} ${p.proc}`)).join(" · ")
-        : b.proc || ""
-      : b.proc || "";
-    g.rows.push({ main: isCount ? "بدون أسماء" : b.patient || "", sub: sub, time: b.time || "", n: b.count || 1 });
-    g.total += b.count || 1;
+    const cnt = b.count || 1;
+    if (isCount) {
+      if (b.parts && b.parts.length) {
+        b.parts.forEach((p) => g.rows.push([p.proc, `${p.count} ${p.count === 1 ? "حالة" : "حالات"}`]));
+      } else if (b.proc) {
+        g.rows.push(["الإجراء", b.proc]);
+      }
+    } else {
+      g.rows.push(["اسم المريض", b.patient || "—"]);
+      g.rows.push(["الإجراء", b.proc || "—"]);
+    }
+    g.rows.push(["الساعة", b.time ? ge(bt(b.time)) : "لم يحدد"]);
+    g.total += cnt;
   });
   const total = groups.reduce((acc, g) => acc + g.total, 0);
-  const rowH = (r) => (r.sub ? 112 : 92);
-  const secH = (g) => 150 + g.rows.reduce((acc, r) => acc + rowH(r), 0) + 20;
-  const startY = 494;
-  let yEnd = startY;
+  const M = 48,
+    cw = W - 96;
+  const hh = 210;
+  const pillY = M + hh + 40,
+    pillH = 116;
+  const line1Y = pillY + pillH + 56,
+    line2Y = line1Y + 46;
+  const rowH = 92,
+    padY = 26,
+    gapY = 22;
+  const blockH = (g) => padY * 2 + (g.rows.length + 2) * rowH;
+  let y = line2Y + 44;
+  const blockTop = [];
   groups.forEach((g) => {
-    yEnd += secH(g) + 26;
+    blockTop.push(y);
+    y += blockH(g) + gapY;
   });
-  const H = yEnd + 116 + 40 + 150 + 48;
+  const sumY = y + 6;
+  const H = sumY + rowH + 72 + 150 + 48;
   const cv = document.createElement("canvas");
   cv.width = W;
   cv.height = H;
@@ -44,16 +61,13 @@ import{r as f,j as e,R as Ze,c as Vs}from"./react-DSKFEfEy.js";import{B as qs}fr
   bg.addColorStop(1, "#2a8a8c");
   a.fillStyle = bg;
   a.fillRect(0, 0, W, H);
-  const M = 48,
-    cw = W - 96,
-    chh = H - 96;
+  const chh = H - 96;
   a.save();
   ne(a, M, M, cw, chh, 40);
   a.fillStyle = "#ffffff";
   a.fill();
   a.clip();
   ds(a, M + 140, H - 620, 1.15, 0.07);
-  const hh = 200;
   const hg = a.createLinearGradient(M, M, M + cw, M + hh);
   hg.addColorStop(0, "#0c4a52");
   hg.addColorStop(1, "#187782");
@@ -61,146 +75,110 @@ import{r as f,j as e,R as Ze,c as Vs}from"./react-DSKFEfEy.js";import{B as qs}fr
   a.fillRect(M, M, cw, hh);
   ds(a, M + 120, M + 160, 0.42, 0.2);
   const logo = await createImageBitmap(await (await fetch(Qe)).blob());
-  const lhh = 140,
-    lww = Math.round(logo.width * (lhh / logo.height));
-  ne(a, M + cw - lww - 42, M + (hh - lhh) / 2, lww, lhh, 26);
+  const lh = 150,
+    lw = Math.round(logo.width * (lh / logo.height));
+  ne(a, M + cw - lw - 42, M + (hh - lh) / 2, lw, lh, 28);
   a.fillStyle = "#ffffff";
   a.fill();
-  a.drawImage(logo, M + cw - lww - 42, M + (hh - lhh) / 2, lww, lhh);
+  a.drawImage(logo, M + cw - lw - 42, M + (hh - lh) / 2, lw, lh);
   a.textAlign = "right";
   a.direction = "rtl";
   a.fillStyle = "#ffffff";
-  a.font = `700 ${ce(a, "مستشفى العربي", 700, 60, cw - lww - 200)}px Cairo`;
-  a.fillText("مستشفى العربي", M + cw - lww - 84, M + 82);
+  a.font = `700 ${ce(a, "مستشفى العربي", 700, 64, cw - lw - 180)}px Cairo`;
+  a.fillText("مستشفى العربي", M + cw - lw - 84, M + 84);
   a.fillStyle = "#bfe3e3";
-  a.font = `700 ${ce(a, "Endoscopy Unit · قسم المناظير", 700, 34, cw - lww - 200)}px Cairo`;
-  a.fillText("Endoscopy Unit · قسم المناظير", M + cw - lww - 84, M + 140);
+  a.font = `700 ${ce(a, "Endoscopy Unit · قسم المناظير", 700, 36, cw - lw - 180)}px Cairo`;
+  a.fillText("Endoscopy Unit · قسم المناظير", M + cw - lw - 84, M + 140);
   const ttl = "موعد الإجراء";
   a.textAlign = "center";
   a.direction = "rtl";
-  a.font = `700 ${ce(a, ttl, 700, 54, cw - 240)}px Cairo`;
-  const tw = a.measureText(ttl).width + 110,
-    th = 118,
-    tx = W / 2 - tw / 2,
-    ty = M + hh + 40;
-  ne(a, tx, ty, tw, th, 36);
+  a.font = `700 ${ce(a, ttl, 700, 52, cw - 240)}px Cairo`;
+  const tw = a.measureText(ttl).width + 96,
+    tx = W / 2 - tw / 2;
+  ne(a, tx, pillY, tw, pillH, 36);
   a.fillStyle = "#eef6f6";
   a.fill();
   a.lineWidth = 3.5;
   a.strokeStyle = "#2a8a8c";
   a.stroke();
   a.fillStyle = "#0f4a52";
-  a.fillText(ttl, W / 2, ty + 68);
-  ne(a, W / 2 - 80, ty + th - 26, 160, 7, 3.5);
+  a.fillText(ttl, W / 2, pillY + 66);
+  ne(a, W / 2 - 70, pillY + pillH - 26, 140, 7, 3.5);
   a.fillStyle = "#d9b23a";
   a.fill();
   a.fillStyle = "#7c9496";
   a.font = "700 36px Cairo";
-  a.fillText(
-    `${kn(day)} ${ge(`${day.slice(8)}/${day.slice(5, 7)}/${day.slice(0, 4)}`)} · ${groups.length} ${
-      groups.length === 1 ? "استشاري" : "استشاريين"
-    }`,
-    W / 2,
-    ty + th + 54,
-  );
-  const sx = M + 32,
-    sw = cw - 64;
-  let y = startY;
-  groups.forEach((g) => {
-    const sh = secH(g);
-    ne(a, sx, y, sw, sh, 28);
+  a.fillText(`${kn(day)} ${ge(`${day.slice(8)}/${day.slice(5, 7)}/${day.slice(0, 4)}`)}`, W / 2, line1Y);
+  a.font = "700 32px Cairo";
+  a.fillText(ge(`عدد الاستشاريين: ${groups.length}`), W / 2, line2Y);
+  const bx = M + 40,
+    bw = cw - 80;
+  groups.forEach((g, gi) => {
+    const top = blockTop[gi];
+    const h = blockH(g);
+    ne(a, bx, top, bw, h, 28);
     a.fillStyle = "#f4fafa";
     a.fill();
     a.lineWidth = 2;
     a.strokeStyle = "#d3e3e3";
     a.stroke();
-    a.textAlign = "right";
-    a.direction = "rtl";
-    a.fillStyle = "#0f4a52";
-    a.font = `700 ${ce(a, g.name, 700, 48, sw - 300)}px Cairo`;
-    a.fillText(g.name, sx + sw - 36, y + 76);
-    const pill = `${g.total} ${g.total === 1 ? "حالة" : "حالات"}`;
-    a.font = "700 34px Cairo";
-    const pw = a.measureText(pill).width + 56;
-    ne(a, sx + 32, y + 40, pw, 62, 31);
-    a.fillStyle = "#2a8a8c";
-    a.fill();
-    a.fillStyle = "#ffffff";
-    a.textAlign = "center";
-    a.fillText(pill, sx + 32 + pw / 2, y + 84);
-    a.strokeStyle = "#d3e3e3";
+    const S = bx + bw - 36,
+      O = bx + 36;
+    const rows = [
+      ["اسم الطبيب", g.name],
+      ["عدد الحالات الإجمالي", `${g.total} ${g.total === 1 ? "حالة" : "حالات"}`],
+      ...g.rows,
+    ];
     a.lineWidth = 2;
-    a.setLineDash([8, 8]);
-    a.beginPath();
-    a.moveTo(sx + 32, y + 126);
-    a.lineTo(sx + sw - 32, y + 126);
-    a.stroke();
-    a.setLineDash([]);
-    let ry = y + 150;
-    g.rows.forEach((r, i) => {
-      const rh = rowH(r);
+    a.strokeStyle = "#d3e3e3";
+    rows.forEach(([label, value], i) => {
+      const ry = top + padY + i * rowH;
       a.textAlign = "right";
       a.direction = "rtl";
-      a.fillStyle = "#0f4a52";
-      a.font = `700 ${ce(a, r.main, 700, 42, sw - 360)}px Cairo`;
-      a.fillText(r.main, sx + sw - 36, ry + 46);
-      if (r.sub) {
-        a.fillStyle = "#7c9496";
-        a.font = `700 ${ce(a, r.sub, 700, 30, sw - 360)}px Cairo`;
-        a.fillText(r.sub, sx + sw - 36, ry + 90);
-      }
+      a.fillStyle = "#7c9496";
+      a.font = "700 34px Cairo";
+      a.fillText(label, S, ry + 56);
       a.textAlign = "left";
       a.direction = "rtl";
-      if (r.time) {
-        a.fillStyle = "#187782";
-        a.font = "700 38px Cairo";
-        a.fillText(ge(bt(r.time)), sx + 36, ry + 56);
-      } else {
-        a.fillStyle = "#a9babb";
-        a.font = "700 30px Cairo";
-        a.fillText("لم يحدد", sx + 36, ry + 56);
-      }
-      if (i < g.rows.length - 1) {
-        a.strokeStyle = "#d3e3e3";
-        a.lineWidth = 2;
+      a.fillStyle = "#0f4a52";
+      a.font = `700 ${ce(a, value, 700, 44, S - O - 260)}px Cairo`;
+      a.fillText(value, O, ry + 56);
+      if (i < rows.length - 1) {
         a.setLineDash([8, 8]);
         a.beginPath();
-        a.moveTo(sx + 36, ry + rh - 10);
-        a.lineTo(sx + sw - 36, ry + rh - 10);
+        a.moveTo(O, ry + rowH - 12);
+        a.lineTo(S, ry + rowH - 12);
         a.stroke();
         a.setLineDash([]);
       }
-      ry += rh;
     });
-    y += sh + 26;
   });
-  ne(a, sx, y, sw, 116, 26);
-  const sg = a.createLinearGradient(sx, y, sx + sw, y);
-  sg.addColorStop(0, "#0c4a52");
-  sg.addColorStop(1, "#187782");
-  a.fillStyle = sg;
-  a.fill();
-  a.lineWidth = 3;
-  a.strokeStyle = "#c9a227";
-  a.stroke();
+  const S = bx + bw - 36,
+    O = bx + 36;
   a.textAlign = "right";
   a.direction = "rtl";
-  a.fillStyle = "#bfe3e3";
-  a.font = "700 36px Cairo";
-  a.fillText("إجمالي الحالات", sx + sw - 40, y + 70);
+  a.fillStyle = "#7c9496";
+  a.font = "700 34px Cairo";
+  a.fillText("إجمالي الحالات", S, sumY + 56);
   a.textAlign = "left";
   a.direction = "rtl";
-  a.fillStyle = "#e7c34a";
-  a.font = "700 48px Cairo";
-  a.fillText(ge(`${total} ${total === 1 ? "حالة" : "حالات"}`), sx + 40, y + 74);
+  a.fillStyle = "#0f4a52";
+  a.font = "700 44px Cairo";
+  a.fillText(ge(`${total} ${total === 1 ? "حالة" : "حالات"}`), O, sumY + 56);
+  const fb = H - 48 - 150;
+  const fg = a.createLinearGradient(M, fb, M + cw, fb + 150);
+  fg.addColorStop(0, "#0c4a52");
+  fg.addColorStop(1, "#187782");
+  a.fillStyle = fg;
+  a.fillRect(M, fb, cw, 150);
   a.textAlign = "center";
   a.direction = "ltr";
-  a.fillStyle = "#c9a227";
+  a.fillStyle = "#ffe58a";
+  a.font = "700 44px Cairo";
+  a.fillText("H.N.Endoscopy", W / 2, fb + 62);
+  a.fillStyle = "#ffffff";
   a.font = "700 40px Cairo";
-  a.fillText("H.N.Endoscopy", W / 2, y + 192);
-  a.fillStyle = "#0f4a52";
-  a.font = "700 36px Cairo";
-  a.fillText("MR.Mohamed Taha", W / 2, y + 244);
+  a.fillText("MR.Mohamed Taha", W / 2, fb + 116);
   a.restore();
   return cv.toDataURL("image/png");
 }
