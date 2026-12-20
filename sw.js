@@ -1,4 +1,4 @@
-const CACHE = 'endoscopy-booking-v25';
+const CACHE = 'endoscopy-booking-v26';
 const SHELL = ['./', './index.html', './manifest.webmanifest'];
 self.addEventListener('install', (e) => {
   e.waitUntil(
