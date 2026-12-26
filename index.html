@@ -84,17 +84,17 @@
           makePanel("مش قادر يحمّل التطبيق", "اتأكد من الإنترنت وجرّب تاني.");
         });
         document.head.appendChild(s);
+        setInterval(function () {
+          if (rootEmpty()) return;
+          var d = document.getElementById("bk-boot");
+          if (d && d.parentNode) {
+            d.parentNode.removeChild(d);
+            panelShown = false;
+          }
+        }, 1200);
         setTimeout(function () {
           if (!rootEmpty()) return;
           makePanel("التطبيق بياخد وقت طويل", "النت بطيء أو التطبيق محتاج تحديث. لو فضل واقف اضغط «تحديث كامل».");
-          var iv = setInterval(function () {
-            if (!rootEmpty()) {
-              clearInterval(iv);
-              var d = document.getElementById("bk-boot");
-              if (d && d.parentNode) d.parentNode.removeChild(d);
-              panelShown = false;
-            }
-          }, 1500);
         }, 25000);
       })();
     </script>
